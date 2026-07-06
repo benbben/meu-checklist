@@ -1,0 +1,26 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF8BA7"/>
+      <stop offset="0.5" stop-color="#F76D8E"/>
+      <stop offset="1" stop-color="#B983D4"/>
+    </linearGradient>
+    <linearGradient id="checkg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#FFE3EC"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#7A2E48" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g fill="#ffffff" opacity="0.55">
+    <path d="M120 132 l7 18 18 7 -18 7 -7 18 -7 -18 -18 -7 18 -7 z"/>
+    <path d="M398 350 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5 z"/>
+    <circle cx="392" cy="150" r="7"/>
+    <circle cx="128" cy="372" r="6"/>
+  </g>
+  <path filter="url(#soft)" fill="url(#checkg)"
+        d="M256 400 C 150 330, 96 276, 96 214 C 96 168, 132 138, 174 138 C 208 138, 236 158, 256 190 C 276 158, 304 138, 338 138 C 380 138, 416 168, 416 214 C 416 276, 362 330, 256 400 Z"/>
+  <path d="M198 248 l34 36 82 -86" fill="none" stroke="#F5527A" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

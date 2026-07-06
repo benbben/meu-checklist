@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Meu Checklist" />
+<meta name="theme-color" content="#F76D8E" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="icon" type="image/svg+xml" href="icon.svg" />
+<title>Meu Checklist</title>
+<style>
+  :root{
+    --bg:#FFF5F8; --card:#FFFFFF; --coral:#F76D8E; --coral-d:#E85A7C;
+    --lav:#B983D4; --ink:#3A2B33; --muted:#9B8791; --line:#F3E1E9;
+    --done:#FFECF2; --ok:#3FBF8F;
+    --grad:linear-gradient(135deg,#FF8BA7 0%,#F76D8E 50%,#B983D4 100%);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg); color:var(--ink);
+    padding:env(safe-area-inset-top) 0 calc(78px + env(safe-area-inset-bottom));
+    max-width:560px; margin:0 auto; -webkit-font-smoothing:antialiased;
+  }
+  header.app{
+    padding:18px 20px 14px; position:sticky; top:0; z-index:20;
+    background:var(--bg); border-bottom:1px solid var(--line);
+  }
+  header.app h1{margin:0; font-size:21px; font-weight:800; letter-spacing:-.3px;}
+  header.app .date{margin:2px 0 0; font-size:13px; color:var(--muted); text-transform:capitalize;}
+  main{padding:16px 16px 8px;}
+  .view{display:none; animation:fade .25s ease;}
+  .view.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+
+  .card{background:var(--card); border-radius:20px; padding:16px; margin:0 0 14px;
+    box-shadow:0 6px 20px rgba(214,120,150,.10); border:1px solid #FCEAF1;}
+  .card h2{margin:0 0 12px; font-size:15px; font-weight:800; display:flex; align-items:center; gap:8px;}
+  .card h2 .pill{margin-left:auto; font-size:12px; font-weight:700; color:var(--coral);
+    background:var(--done); padding:3px 10px; border-radius:999px;}
+
+  .hero{background:var(--grad); color:#fff; border:none; display:flex; align-items:center; gap:18px;
+    box-shadow:0 10px 26px rgba(247,109,142,.35);}
+  .ring{position:relative; width:96px; height:96px; flex:0 0 96px;}
+  .ring svg{transform:rotate(-90deg);}
+  .ring .pct{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+  .ring .pct b{font-size:24px; line-height:1;}
+  .ring .pct span{font-size:11px; opacity:.9;}
+  .hero .info{flex:1;}
+  .hero .info .big{font-size:16px; font-weight:800;}
+  .hero .info .sub{font-size:13px; opacity:.92; margin-top:2px;}
+  .streak{display:inline-flex; align-items:center; gap:6px; margin-top:10px;
+    background:rgba(255,255,255,.22); padding:5px 12px; border-radius:999px; font-weight:800; font-size:14px;}
+
+  .row{display:flex; align-items:center; gap:12px; padding:11px 6px; cursor:pointer; border-radius:12px;}
+  .row+.row{border-top:1px solid var(--line);}
+  .box{width:26px; height:26px; flex:0 0 26px; border-radius:9px; border:2px solid #E8C7D5;
+    display:flex; align-items:center; justify-content:center; transition:.15s; background:#fff;}
+  .box svg{width:16px; height:16px; opacity:0; transform:scale(.5); transition:.15s;}
+  .row .label{font-size:15px; line-height:1.3;}
+  .row.done .box{background:var(--coral); border-color:var(--coral);}
+  .row.done .box svg{opacity:1; transform:scale(1); stroke:#fff;}
+  .row.done .label{color:var(--muted); text-decoration:line-through;}
+  .row:active{background:var(--done);}
+
+  .water .top{display:flex; align-items:flex-end; gap:8px; margin-bottom:12px;}
+  .water .amt{font-size:30px; font-weight:800; line-height:1; color:var(--coral);}
+  .water .goal{font-size:14px; color:var(--muted); margin-bottom:3px;}
+  .water .bar{height:14px; background:var(--done); border-radius:999px; overflow:hidden;}
+  .water .bar > i{display:block; height:100%; background:linear-gradient(90deg,#7FC6FF,#4FA8F5); border-radius:999px; transition:width .3s;}
+  .water .ctrls{display:flex; gap:10px; margin-top:14px;}
+  .btn{flex:1; border:none; border-radius:14px; padding:13px; font-size:15px; font-weight:800;
+    cursor:pointer; font-family:inherit;}
+  .btn.p{background:var(--coral); color:#fff;}
+  .btn.s{background:var(--done); color:var(--coral-d);}
+  .btn:active{transform:scale(.97);}
+  .weightset{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+  .weightset input{width:90px; padding:11px; border-radius:12px; border:1.5px solid var(--line);
+    font-size:16px; font-family:inherit; text-align:center;}
+  .hint{font-size:13px; color:var(--muted); margin:8px 2px 0; line-height:1.5;}
+  .linkish{color:var(--coral-d); font-weight:700; background:none; border:none; padding:0; font-size:13px; cursor:pointer; font-family:inherit;}
+
+  .subhead{font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; margin:6px 4px 8px;}
+  .quote{background:var(--card); border-left:4px solid var(--coral); border-radius:12px; padding:12px 14px; margin:0 0 10px;
+    font-size:15px; font-weight:600; box-shadow:0 4px 14px rgba(214,120,150,.08);}
+  .tag{background:var(--card); border-radius:14px; padding:12px 14px; margin:0 0 9px; font-size:15px;
+    display:flex; gap:10px; align-items:center; box-shadow:0 4px 14px rgba(214,120,150,.07); border:1px solid #FCEAF1;}
+  .tag .dot{width:8px; height:8px; border-radius:50%; background:var(--lav); flex:0 0 8px;}
+
+  nav.tabs{position:fixed; bottom:0; left:0; right:0; z-index:30; display:flex;
+    max-width:560px; margin:0 auto; background:rgba(255,255,255,.92); backdrop-filter:blur(12px);
+    border-top:1px solid var(--line); padding:6px 6px calc(6px + env(safe-area-inset-bottom));}
+  nav.tabs button{flex:1; background:none; border:none; padding:8px 2px; cursor:pointer; font-family:inherit;
+    display:flex; flex-direction:column; align-items:center; gap:3px; color:var(--muted); font-size:11px; font-weight:700;}
+  nav.tabs button svg{width:24px; height:24px;}
+  nav.tabs button.on{color:var(--coral);}
+</style>
+</head>
+<body>
+<header class="app">
+  <h1>Meu Checklist</h1>
+  <p class="date" id="dateLabel"></p>
+</header>
+
+<main>
+  <section class="view active" id="view-hoje">
+    <div class="card hero">
+      <div class="ring">
+        <svg width="96" height="96">
+          <circle cx="48" cy="48" r="42" stroke="rgba(255,255,255,.28)" stroke-width="10" fill="none"/>
+          <circle id="ringFg" cx="48" cy="48" r="42" stroke="#fff" stroke-width="10" fill="none"
+            stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
+        </svg>
+        <div class="pct"><b id="ringPct">0%</b><span>hoje</span></div>
+      </div>
+      <div class="info">
+        <div class="big" id="heroTitle">Bora comecar!</div>
+        <div class="sub" id="heroSub">0 de 0 tarefas</div>
+        <div class="streak">&#128293; <span id="streakN">0</span> dias seguidos</div>
+      </div>
+    </div>
+
+    <div class="card water" id="waterCard"></div>
+
+    <div id="dailyGroups"></div>
+  </section>
+
+  <section class="view" id="view-semana">
+    <div class="card">
+      <h2>&#128197; Esta semana <span class="pill" id="weekPill">0/0</span></h2>
+      <div id="weeklyList"></div>
+      <p class="hint">Estas tarefas reiniciam automaticamente toda segunda-feira.</p>
+    </div>
+  </section>
+
+  <section class="view" id="view-fund">
+    <div class="card">
+      <h2>&#127919; Fundamentos <span class="pill" id="fundPill">0/0</span></h2>
+      <p class="hint" style="margin-top:0">Coisas para fazer uma vez. Marque e nao pense mais nisso. &#10024;</p>
+    </div>
+    <p class="subhead">Minhas metas</p>
+    <div class="card" id="onceMetas"></div>
+    <p class="subhead">Para assistir</p>
+    <div class="card" id="onceAssistir"></div>
+  </section>
+
+  <section class="view" id="view-guia">
+    <div class="card water" id="guiaWater"></div>
+    <p class="subhead">Principios &#128293;</p>
+    <div id="principios"></div>
+    <p class="subhead">Tecnica no treino &#128170;</p>
+    <div id="tecnica"></div>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="hoje" class="on">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    Hoje
+  </button>
+  <button data-tab="semana">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    Semana
+  </button>
+  <button data-tab="fund">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg>
+    Fundamentos
+  </button>
+  <button data-tab="guia">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4-2.5-8-5-8-10a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5-4 7.5-8 10z"/></svg>
+    Guia
+  </button>
+</nav>
+
+<script>
+var GROUPS = [
+  {id:'mente',  title:'Mente',        emoji:'\u{1F9E0}'},
+  {id:'alim',   title:'Alimentação',  emoji:'\u{1F957}'},
+  {id:'treino', title:'Treino',       emoji:'\u{1F4AA}'},
+  {id:'sono',   title:'Sono',         emoji:'\u{1F634}'}
+];
+var DAILY = [
+  {id:'dm1', g:'mente',  t:'Dizer minhas metas em voz alta'},
+  {id:'dm2', g:'mente',  t:'Não me vitimizar hoje'},
+  {id:'dm3', g:'mente',  t:'Assumir o controle do meu dia'},
+  {id:'dm4', g:'mente',  t:'Tomar banho gelado'},
+  {id:'da0', g:'alim',   t:'Tomar creatina'},
+  {id:'da1', g:'alim',   t:'Proteína em todas as refeições'},
+  {id:'da2', g:'alim',   t:'Comer verduras e legumes'},
+  {id:'da3', g:'alim',   t:'Fazer no mínimo 4 refeições'},
+  {id:'da4', g:'alim',   t:'Whey como doce do dia'},
+  {id:'da5', g:'alim',   t:'Maneirar no sal'},
+  {id:'da6', g:'alim',   t:'Maneirar no açúcar'},
+  {id:'da7', g:'alim',   t:'Evitar industrializados'},
+  {id:'da8', g:'alim',   t:'Ficar sem álcool hoje'},
+  {id:'dt1', g:'treino', t:'Comer um carboidrato antes do treino'},
+  {id:'dt2', g:'treino', t:'Treino concluído'},
+  {id:'ds1', g:'sono',   t:'Ficar no escuro 4h antes de dormir'},
+  {id:'ds2', g:'sono',   t:'Cortar líquidos 4h antes de dormir'},
+  {id:'ds3', g:'sono',   t:'Planejar o dia seguinte no papel'},
+  {id:'ds4', g:'sono',   t:'Melatonina (se possível)'},
+  {id:'ds5', g:'sono',   t:'Ambiente mais frio e silencioso'},
+  {id:'ds6', g:'sono',   t:'Dormir no mínimo 7h'}
+];
+var WEEKLY = [
+  {id:'w1', t:'Refeição livre da semana \u{1F355}'},
+  {id:'w2', t:'Preparar as marmitas da semana'}
+];
+var ONCE_METAS = [
+  {id:'o1', t:'Escrever minhas metas num papel grande'},
+  {id:'o2', t:'Definir uma meta clara com prazo'},
+  {id:'o3', t:'Perdoar o passado'}
+];
+var ONCE_ASSISTIR = [
+  {id:'o4', t:'"Fome de Poder"'},
+  {id:'o5', t:'"À Procura da Felicidade"'},
+  {id:'o6', t:'"Questão de Tempo"'},
+  {id:'o7', t:'"Explicando a Mente: Sonhos" — Netflix'},
+  {id:'o8', t:'"Headspace: Guia para Dormir" — Netflix'}
+];
+var PRINCIPIOS = [
+  'Última série SEMPRE até a morte \u{1F525}',
+  'Não ter medo de fracassar',
+  'Na dieta: acertar 80%, errar 20%',
+  'Persistir incansavelmente!',
+  'Treine pesado para dormir leve'
+];
+var TECNICA = [
+  'Tênis sem amortecedor na musculação',
+  'Estufar o peito em todos os exercícios',
+  'Empinar o bumbum para fazer tudo',
+  'Barriga contraída SEMPRE!',
+  'Respirar durante o exercício',
+  'Progressão de carga SEMPRE!',
+  'A última série precisa ser um puta desafio',
+  'Contração rápida, e na volta devagar'
+];
+var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l6 6L20 5"/></svg>';
+
+var KEY='meuChecklist_v1';
+var S = load();
+function load(){
+  try{ var s=JSON.parse(localStorage.getItem(KEY)); if(s) return Object.assign({weight:null,cup:250,days:{},weeks:{},once:{}}, s);}catch(e){}
+  return {weight:null,cup:250,days:{},weeks:{},once:{}};
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+
+function pad(n){ return String(n).padStart(2,'0'); }
+function todayKey(d){ d=d||new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function weekKey(d){ d=d?new Date(d):new Date(); var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  var day=(t.getUTCDay()+6)%7; t.setUTCDate(t.getUTCDate()-day+3);
+  var first=new Date(Date.UTC(t.getUTCFullYear(),0,4)); var wk=1+Math.round(((t-first)/86400000-3+((first.getUTCDay()+6)%7))/7);
+  return t.getUTCFullYear()+'-W'+pad(wk); }
+
+function day(k){ k=k||todayKey(); if(!S.days[k]) S.days[k]={done:{},water:0}; return S.days[k]; }
+function week(){ var k=weekKey(); if(!S.weeks[k]) S.weeks[k]={done:{}}; return S.weeks[k]; }
+
+function dailyDoneCount(k){ var d=S.days[k]; if(!d) return 0; return DAILY.filter(function(x){return d.done[x.id];}).length; }
+function isDayComplete(k){ return DAILY.length && dailyDoneCount(k) >= Math.ceil(DAILY.length*0.8); }
+function computeStreak(){
+  var n=0; var d=new Date();
+  if(!isDayComplete(todayKey(d))){ d.setDate(d.getDate()-1); }
+  while(isDayComplete(todayKey(d))){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+
+function renderDate(){
+  var opt={weekday:'long', day:'numeric', month:'long'};
+  document.getElementById('dateLabel').textContent = new Date().toLocaleDateString('pt-BR',opt);
+}
+function renderHero(){
+  var done=dailyDoneCount(todayKey()), tot=DAILY.length, pct=tot?Math.round(done/tot*100):0;
+  var C=263.9;
+  document.getElementById('ringFg').style.strokeDashoffset = C - C*(pct/100);
+  document.getElementById('ringPct').textContent = pct+'%';
+  document.getElementById('heroSub').textContent = done+' de '+tot+' tarefas';
+  var title = pct===100 ? 'Dia perfeito! \u{1F389}' : pct>=80 ? 'Quase lá, arrasou! \u{1F496}' : pct>=40 ? 'Tá indo bem! \u{1F4AA}' : 'Bora começar! \u{1F4AA}';
+  document.getElementById('heroTitle').textContent = title;
+  document.getElementById('streakN').textContent = computeStreak();
+}
+function taskRow(item, checked, onToggle){
+  var div=document.createElement('div');
+  div.className='row'+(checked?' done':'');
+  div.innerHTML='<div class="box">'+CHECK+'</div><div class="label">'+item.t+'</div>';
+  div.addEventListener('click', onToggle);
+  return div;
+}
+function renderDaily(){
+  var wrap=document.getElementById('dailyGroups'); wrap.innerHTML='';
+  var d=day();
+  GROUPS.forEach(function(g){
+    var items=DAILY.filter(function(x){return x.g===g.id;}); if(!items.length) return;
+    var done=items.filter(function(x){return d.done[x.id];}).length;
+    var card=document.createElement('div'); card.className='card';
+    card.innerHTML='<h2>'+g.emoji+' '+g.title+'<span class="pill">'+done+'/'+items.length+'</span></h2>';
+    items.forEach(function(it){
+      card.appendChild(taskRow(it, !!d.done[it.id], function(){
+        if(d.done[it.id]) delete d.done[it.id]; else d.done[it.id]=true;
+        save(); renderHero(); renderDaily();
+      }));
+    });
+    wrap.appendChild(card);
+  });
+}
+function renderWater(targetId){
+  var el=document.getElementById(targetId); if(!el) return;
+  var readOnly = targetId==='guiaWater';
+  if(!S.weight){
+    if(readOnly){
+      el.innerHTML='<h2>\u{1F4A7} Água do dia</h2><p class="hint" style="margin-top:0">A meta é <b>40ml × seu peso</b>. Defina seu peso na aba <b>Hoje</b> para calcular.</p>';
+      return;
+    }
+    el.innerHTML='<h2>\u{1F4A7} Água do dia</h2>'+
+      '<p class="hint" style="margin-top:0">Qual é o seu peso? A meta é <b>40ml × peso</b>.</p>'+
+      '<div class="weightset"><input id="wIn" type="number" inputmode="decimal" placeholder="kg"/>'+
+      '<button class="btn p" style="flex:0 0 auto;padding:11px 18px" id="wSave">Salvar</button></div>';
+    el.querySelector('#wSave').onclick=function(){ var v=parseFloat(el.querySelector('#wIn').value.replace(',','.'));
+      if(v>0){ S.weight=v; save(); renderAll(); } };
+    return;
+  }
+  var goal=Math.round(S.weight*40);
+  var cur=day().water;
+  var pct=Math.min(100, Math.round(cur/goal*100));
+  var html='<h2>\u{1F4A7} Água do dia<span class="pill">'+pct+'%</span></h2>';
+  html+='<div class="top"><div class="amt">'+cur+'<span style="font-size:16px">ml</span></div><div class="goal">/ '+goal+' ml</div></div>';
+  html+='<div class="bar"><i style="width:'+pct+'%"></i></div>';
+  if(!readOnly){
+    html+='<div class="ctrls"><button class="btn s" id="wMinus">− copo</button><button class="btn p" id="wPlus">+ '+S.cup+'ml</button></div>';
+    html+='<p class="hint">Copo de <button class="linkish" id="wCup">'+S.cup+'ml</button> · Peso: <button class="linkish" id="wEdit">'+S.weight+'kg</button></p>';
+  } else {
+    html+='<p class="hint">Meta = 40ml × '+S.weight+'kg = <b>'+goal+'ml</b> por dia. Ajuste o peso na aba Hoje.</p>';
+  }
+  el.innerHTML=html;
+  if(!readOnly){
+    el.querySelector('#wPlus').onclick=function(){ day().water+=S.cup; save(); renderWater('waterCard'); };
+    el.querySelector('#wMinus').onclick=function(){ day().water=Math.max(0,day().water-S.cup); save(); renderWater('waterCard'); };
+    el.querySelector('#wCup').onclick=function(){ var v=prompt('Tamanho do copo em ml:', S.cup); var n=parseInt(v,10); if(n>0){S.cup=n; save(); renderWater('waterCard');} };
+    el.querySelector('#wEdit').onclick=function(){ var v=prompt('Seu peso em kg:', S.weight); var n=parseFloat((v||'').replace(',','.')); if(n>0){S.weight=n; save(); renderAll();} };
+  }
+}
+function renderWeekly(){
+  var wrap=document.getElementById('weeklyList'); wrap.innerHTML='';
+  var w=week();
+  WEEKLY.forEach(function(it){
+    wrap.appendChild(taskRow(it, !!w.done[it.id], function(){
+      if(w.done[it.id]) delete w.done[it.id]; else w.done[it.id]=true;
+      save(); renderWeekly();
+    }));
+  });
+  var done=WEEKLY.filter(function(x){return w.done[x.id];}).length;
+  document.getElementById('weekPill').textContent=done+'/'+WEEKLY.length;
+}
+function renderOnce(){
+  function mk(arr,elId){ var el=document.getElementById(elId); el.innerHTML='';
+    arr.forEach(function(it){ el.appendChild(taskRow(it, !!S.once[it.id], function(){
+      if(S.once[it.id]) delete S.once[it.id]; else S.once[it.id]=true; save(); renderOnce();
+    })); }); }
+  mk(ONCE_METAS,'onceMetas'); mk(ONCE_ASSISTIR,'onceAssistir');
+  var all=ONCE_METAS.concat(ONCE_ASSISTIR);
+  var done=all.filter(function(x){return S.once[x.id];}).length;
+  document.getElementById('fundPill').textContent=done+'/'+all.length;
+}
+function renderGuia(){
+  renderWater('guiaWater');
+  var p=document.getElementById('principios'); p.innerHTML='';
+  PRINCIPIOS.forEach(function(t){ var d=document.createElement('div'); d.className='quote'; d.textContent=t; p.appendChild(d); });
+  var tc=document.getElementById('tecnica'); tc.innerHTML='';
+  TECNICA.forEach(function(t){ var d=document.createElement('div'); d.className='tag'; d.innerHTML='<span class="dot"></span>'+t; tc.appendChild(d); });
+}
+function renderAll(){
+  renderDate(); renderHero(); renderWater('waterCard'); renderDaily();
+  renderWeekly(); renderOnce(); renderGuia();
+}
+
+document.getElementById('tabs').addEventListener('click', function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#tabs button').forEach(function(x){ x.classList.toggle('on', x===b); });
+  var tab=b.dataset.tab;
+  document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+  document.getElementById('view-'+tab).classList.add('active');
+  window.scrollTo(0,0);
+});
+
+var curDay=todayKey();
+setInterval(function(){ var t=todayKey(); if(t!==curDay){ curDay=t; renderAll(); } }, 60000);
+document.addEventListener('visibilitychange', function(){ if(!document.hidden){ var t=todayKey(); if(t!==curDay){curDay=t;} renderAll(); } });
+
+renderAll();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
+</script>
+</body>
+</html>
